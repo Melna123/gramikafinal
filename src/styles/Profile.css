@@ -65,7 +65,7 @@
 .profile-page .edit-btn, .profile-page .seller-btn {
   display:flex; align-items:center; gap:8px; padding:10px 18px; border-radius:20px; font-size:14px; border:none; cursor:pointer; box-shadow:0 3px 8px rgba(0,0,0,0.1); transition:all .16s ease;
 }
-.profile-page .edit-btn { background:#fff; color:#1a3c22ff; }
+.profile-page .edit-btn { background:#e8f5e9; color:#1a3c22ff; border:1px solid #a8d5ba; }
 .profile-page .seller-btn { background:#1a3c22ff; color:#fff; }
 .profile-page .seller-btn:hover { background:#143119; transform:translateY(-1px); }
 
@@ -118,7 +118,7 @@
 
 /* SETTINGS */
 .profile-page .settings-options { margin-top:12px; display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
-.profile-page .settings-options button { padding:12px; border-radius:16px; border:1px solid #ccc; background:#fff; cursor:pointer; transition:all .12s ease; font-size:14px; }
+.profile-page .settings-options button { padding:12px; border-radius:16px; border:1px solid #a8d5ba; background:#e8f5e9; cursor:pointer; transition:all .12s ease; font-size:14px; }
 .profile-page .settings-options button:hover { background:#f3f3f3; transform:translateY(-1px); }
 .profile-page .settings-options .danger { color:#dc3545; border-color:#dc3545; }
 .profile-page .settings-options .danger:hover { background:#dc3545; color:white; }
@@ -184,8 +184,8 @@
 
 /* form actions */
 .profile-page .form-actions { display:flex; gap:12px; justify-content:flex-end; margin-top:6px; }
-.profile-page .form-actions .cancel-btn { padding:10px 14px; border-radius:12px; background:#fff; border:1px solid #ccc; cursor:pointer; }
-.profile-page .form-actions .save-btn { padding:10px 16px; border-radius:12px; background:#f0f0f0; border:1px solid #bbb; cursor:pointer; }
+.profile-page .form-actions .cancel-btn { padding:10px 14px; border-radius:12px; background:#e8f5e9; border:1px solid #a8d5ba; cursor:pointer; }
+.profile-page .form-actions .save-btn { padding:10px 16px; border-radius:12px; background:#e8f5e9; border:1px solid #a8d5ba; cursor:pointer; color:#1a3c22ff; }
 .profile-page .form-actions .apply-ver-btn { padding:12px 20px; border-radius:16px; background:#1a3c22ff; color:#fff; border:none; cursor:pointer; }
 
 /* FEEDBACK FORM */
@@ -208,8 +208,10 @@
 }
 .write-review-card label { display:block; margin-bottom:6px; font-weight:600; color:#2c4f36; }
 .write-review-card select, .write-review-card textarea { border:1px solid #ddd; padding:10px; border-radius:8px; }
-.write-review-card .cancel-btn { background:#fff; border:1px solid #ccc; }
-.write-review-card .save-btn { background:#1a3c22ff; color:#fff; border:none; }
+.write-review-card .cancel-btn { background:#e8f5e9; border:1px solid#1a3c22ff; color:#1a3c22ff; cursor:pointer; padding:10px 16px; border-radius:12px; transition:all .12s ease; }
+.write-review-card .cancel-btn:hover { background:#1a3c22ff; }
+.write-review-card .save-btn { background:#1a3c22ff; color:#fff; border:none; padding:10px 16px; border-radius:12px; cursor:pointer; transition:all .12s ease; }
+.write-review-card .save-btn:hover { background:#143119; }
 
 /* Responsive */
 @media (max-width: 980px) {
@@ -267,10 +269,6 @@
 .profile-page .profile-grid { display:grid; grid-template-columns: 1fr 380px; gap:24px; margin-top:24px; }
 /* utility class to reverse: left column first (user details) and right column second (seller panel) */
 .profile-page .profile-grid.reversed-columns { grid-template-columns: 1fr 380px; }
-
-/* left and right columns */
-.profile-page .left-col {}
-.profile-page .right-col {}
 
 /* CARD */
 .profile-page .card { background:#fff; padding:20px; border-radius:16px; box-shadow:0 3px 12px rgba(0,0,0,0.08); }
@@ -347,8 +345,21 @@
 
 /* generic form action buttons */
 .profile-page .form-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:8px; }
-.profile-page .cancel-btn { padding:8px 10px; border-radius:8px; border:1px solid #ccc; background:#fff; }
-.profile-page .save-btn { padding:8px 10px; border-radius:8px; background:#f2f2f2; border:1px solid #bbb; }
+.profile-page .form-actions .cancel-btn,
+.profile-page .form-actions .save-btn {
+  padding:8px 10px;
+  border-radius:8px;
+  background: var(--gramika-green);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+.profile-page .form-actions .cancel-btn:hover,
+.profile-page .form-actions .save-btn:hover {
+  background: var(--gramika-dark);
+  transform: translateY(-1px);
+}
 
 /* modal-ish controls (orders page reuses) */
 .cancel-btn, .submit-btn { border-radius:8px; padding:8px 12px; border:none; cursor:pointer; }
@@ -804,29 +815,31 @@
   margin-top: 8px;
 }
 
+
 .file-upload-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 10px 20px;
-  background: #1a3c22ff;
-  color: white;
+  background: var(--gramika-green);
+  color: #fff;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s ease;
-  font-weight: 500;
+  transition: all 0.16s ease;
+  font-weight: 600;
   border: none;
   font-size: 14px;
 }
 
 .file-upload-btn:hover {
-  background: #143119;
+  background: var(--gramika-dark);
   transform: translateY(-1px);
 }
 
 .file-upload-btn.uploading {
   background: #6c757d;
   cursor: not-allowed;
+  opacity: 0.95;
 }
 
 .file-upload-btn .upload-icon {

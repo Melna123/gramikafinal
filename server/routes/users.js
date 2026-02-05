@@ -6,6 +6,8 @@ const Seller = require('../models/Seller');
 const Product = require('../models/Product');
 const Order = require('../models/Order');
 const { auth } = require('../middleware/auth');
+const upload = require('../middleware/upload');
+const mongoose = require('mongoose');
 
 // Admin check middleware
 const adminCheck = async (req, res, next) => {
@@ -225,6 +227,76 @@ router.get('/:id', auth, adminCheck, async (req, res) => {
     if (!user) return res.status(404).json({ msg: 'User not found' });
     const seller = await Seller.findOne({ user: new mongoose.Types.ObjectId(req.params.id) });
     res.json({ ...user.toObject(), seller });
+  } catch (err) {
+    res.status(500).json({ msg: err.message });
+  }
+});
+
+// Update seller information
+router.put('/me/seller', auth, async (req, res) => {
+  try {
+    const updates = req.body.seller || req.body;
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { $set: { 'seller': updates, 'isSeller': req.body.isSeller !== undefined ? req.body.isSeller : true } },
+      { new: true }
+    );
+    res.json(user);
+  } catch (err) {
+    res.status(500).json({ msg: err.message });
+  }
+});
+
+// Apply for seller verification
+router.put('/me/seller/apply', auth, async (req, res) => {
+  try {
+    const { status } = req.body;
+    if (status === 'pending') {
+      const user = await User.findByIdAndUpdate(
+        req.user._id,
+        { 'seller.status': 'pending' },
+        { new: true }
+      );
+      res.json(user);
+    } else {
+      res.status(400).json({ msg: 'Invalid status' });
+    }
+  } catch (err) {
+    res.status(500).json({ msg: err.message });
+  }
+});
+
+// Upload License Document
+router.post('/me/seller/license', auth, upload.single('license'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ msg: 'No file uploaded' });
+    }
+    const fileName = req.file.filename;
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { 'seller.licenseFileName': fileName },
+      { new: true }
+    );
+    res.json({ fileName, licenseFileName: fileName, user });
+  } catch (err) {
+    res.status(500).json({ msg: err.message });
+  }
+});
+
+// Upload Aadhar Document
+router.post('/me/seller/aadhar', auth, upload.single('aadhar'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ msg: 'No file uploaded' });
+    }
+    const fileName = req.file.filename;
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { 'seller.aadharFileName': fileName },
+      { new: true }
+    );
+    res.json({ fileName, aadharFileName: fileName, user });
   } catch (err) {
     res.status(500).json({ msg: err.message });
   }

@@ -11,8 +11,8 @@ const Cart = ({ isOpen, onClose }) => {
 
   /* ---------------- totals ---------------- */
   const itemsTotal = cartItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
-  const deliveryCharge = cartItems.length ? 25 : 0;
-  const handlingCharge = cartItems.length ? 2 : 0;
+  const deliveryCharge = 0;
+  const handlingCharge = 0;
   const grandTotal = itemsTotal + deliveryCharge + handlingCharge;
   const shipmentItemCount = cartItems.reduce((s, i) => s + i.quantity, 0);
 
@@ -202,6 +202,7 @@ const Cart = ({ isOpen, onClose }) => {
       return;
     }
 
+    onClose();
     navigate('/checkout');
   };
 
@@ -226,7 +227,6 @@ const Cart = ({ isOpen, onClose }) => {
         </div>
 
         <div className="delivery-info">
-          <p><BsClock /> Delivery in 20 minutes</p>
           <p>Shipment of {shipmentItemCount} items</p>
         </div>
 

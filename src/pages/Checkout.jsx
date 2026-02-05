@@ -46,10 +46,16 @@ export default function CheckoutPage() {
   }, []);
 
   const getTotal = () => {
-    return (cart.items || []).reduce((s, it) => s + ((it.priceAt || (it.product && it.product.price)) * (it.qty || 1)), 0) + 27; // delivery+handling
+    return (cart.items || []).reduce((s, it) => s + ((it.priceAt || (it.product && it.product.price)) * (it.qty || 1)), 0);
   };
 
   const placeOrder = async () => {
+    const address = (selectedAddress || '').trim() || (newAddress || '').trim();
+    if (!address) {
+      alert('Please enter a delivery address before placing order');
+      return;
+    }
+    
     const token = localStorage.getItem('gramika_token');
     if (!token) { navigate('/login'); return; }
     setProcessing(true);
@@ -58,7 +64,7 @@ export default function CheckoutPage() {
       const total = getTotal();
       // simulate payment
       await new Promise(r => setTimeout(r, 800));
-      const payload = { items, total, address: selectedAddress || newAddress, paymentMethod };
+      const payload = { items, total, address, paymentMethod };
       const res = await fetch('/api/orders', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(payload)
@@ -100,7 +106,7 @@ export default function CheckoutPage() {
         <div className="checkout-summary">
           <h3>Summary</h3>
           <div style={{ margin: '12px 0' }}>
-            <label style={{ display: 'block', fontWeight: 600, marginBottom: 8 }}>Delivery Address</label>
+            <label style={{ display: 'block', fontWeight: 600, marginBottom: 8 }}>Delivery Address <span style={{ color: 'red' }}>*</span></label>
             {addresses.length ? (
               <div>
                 {addresses.map((a, idx) => (
@@ -119,7 +125,7 @@ export default function CheckoutPage() {
             ) : (
               <p>No saved addresses.</p>
             )}
-            <textarea placeholder="Enter delivery address" value={newAddress} onChange={(e) => { setNewAddress(e.target.value); setSelectedAddress(''); }} style={{ width: '100%', minHeight: 60, marginTop: 8 }} />
+            <textarea placeholder="Enter delivery address" value={newAddress} onChange={(e) => { setNewAddress(e.target.value); setSelectedAddress(''); }} style={{ width: '100%', minHeight: 60, marginTop: 8 }} required />
           </div>
 
           <div style={{ margin: '12px 0' }}>
@@ -132,10 +138,10 @@ export default function CheckoutPage() {
               ))}
             </div>
           </div>
-          <p>Subtotal: ₹{getTotal() - 27}</p>
-          <p>Delivery & Handling: ₹27</p>
+          <p>Subtotal: ₹{getTotal()}</p>
+          <p>Delivery & Handling: ₹0</p>
           <p><strong>Total: ₹{getTotal()}</strong></p>
-          <button className="btn btn-primary" onClick={placeOrder} disabled={processing || (cart.items || []).length===0}>{processing ? 'Processing…' : 'Place Order'}</button>
+          <button className="btn btn-primary" onClick={placeOrder} disabled={processing || (cart.items || []).length===0 || (!(selectedAddress || '').trim() && !(newAddress || '').trim())}>{processing ? 'Processing…' : 'Place Order'}</button>
         </div>
       </div>
     </div>

@@ -51,7 +51,14 @@ const isLoggedIn = !!localStorage.getItem('gramika_token');
       </div>
       
       <div className="nav-links">
-        <Link to="/shop">BUY</Link>
+        <Link
+          to={isLoggedIn ? "/shop" : "#"}
+          onClick={e => !isLoggedIn && (e.preventDefault(), navigate('/login?role=user'))}
+          className={!isLoggedIn ? "nav-disabled" : ""}
+          title={!isLoggedIn ? "Login required" : ""}
+        >
+          BUY
+        </Link>
         <Link
   to={canAccessMyShop ? "/my-shop" : "#"}
   onClick={e => !canAccessMyShop && e.preventDefault()}
@@ -101,7 +108,16 @@ const isLoggedIn = !!localStorage.getItem('gramika_token');
         </div>
         {/* --- CUSTOM DROPDOWN END --- */}
 
-        <div className="cart-icon" onClick={onCartClick}>
+        <div 
+          className="cart-icon" 
+          onClick={() => {
+            if (!isLoggedIn) {
+              navigate('/login?role=user');
+            } else {
+              onCartClick();
+            }
+          }}
+        >
           {/* Note: Changed color to dark green to match your white theme if needed, or keep white if background is dark */}
           <BsCart3 size={32} style={{ paddingBottom: '5px' }} /> 
           <span style={{marginLeft: '5px'}}>CART</span>

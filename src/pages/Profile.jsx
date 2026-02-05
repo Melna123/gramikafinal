@@ -178,11 +178,8 @@ export default function ProfilePage() {
   const [deletePassword, setDeletePassword] = useState('');
 
   // Activity (sample)
-  const [activity] = useState([
-    { id: 1, text: "Ordered 2 kg of Mangoes", date: "2025-11-01" },
-    { id: 2, text: "Posted a recipe: Apple cinnamon buns", date: "2025-10-12" },
-    { id: 3, text: "Purchased Coconut Oil from Selvi's Farm", date: "2025-09-30" },
-  ]);
+  // Recent activity (populated dynamically). Remove placeholder/sample entries.
+  const [activity] = useState([]);
   const [showAllActivity, setShowAllActivity] = useState(false);
   const displayedActivity = showAllActivity ? activity : activity.slice(0, 3);
 
@@ -278,14 +275,21 @@ export default function ProfilePage() {
   };
 
   const handleLicenseUpload = async (e) => {
-    const file = e.target.files && e.target.files[0];
+    const input = e.target;
+    const file = input.files && input.files[0];
     if (!file) return;
-    
+
+    const token = localStorage.getItem('gramika_token');
+    if (!token) {
+      alert('Please login to upload documents');
+      input.value = '';
+      return;
+    }
+
     setUploadingLicense(true);
     const formData = new FormData();
     formData.append('license', file);
-    
-    const token = localStorage.getItem('gramika_token');
+
     try {
       const res = await fetch('/api/users/me/seller/license', {
         method: 'POST',
@@ -294,36 +298,49 @@ export default function ProfilePage() {
         },
         body: formData
       });
-      
-      const data = await res.json();
-      console.log('License upload response:', data); // Debug log
-      
+
+      const data = await res.json().catch(() => ({}));
+
       if (res.ok) {
-        handleSellerFieldChange('licenseFileName', data.fileName || file.name);
-        alert("License uploaded successfully!");
-        
-        // Also update the user data in the backend
-        await updateSellerInfo();
+        const fileName = data.fileName || data.licenseFileName || file.name;
+        if (data.user) {
+          setUser(data.user);
+        } else {
+          setUser(prev => ({
+            ...prev,
+            seller: { ...prev.seller, licenseFileName: fileName }
+          }));
+        }
+        alert('License uploaded successfully!');
       } else {
-        alert(data.message || data.msg || "Failed to upload license file");
+        alert(data.message || data.msg || 'Failed to upload license file');
       }
     } catch (error) {
       console.error('Error uploading license:', error);
-      alert("Error uploading license file. Please try again.");
+      alert('Error uploading license file. Please try again.');
     } finally {
       setUploadingLicense(false);
+      // Reset file input so same file can be reselected later
+      try { input.value = ''; } catch (e) { /* ignore */ }
     }
   };
 
   const handleAadharUpload = async (e) => {
-    const file = e.target.files && e.target.files[0];
+    const input = e.target;
+    const file = input.files && input.files[0];
     if (!file) return;
-    
+
+    const token = localStorage.getItem('gramika_token');
+    if (!token) {
+      alert('Please login to upload documents');
+      input.value = '';
+      return;
+    }
+
     setUploadingAadhar(true);
     const formData = new FormData();
     formData.append('aadhar', file);
-    
-    const token = localStorage.getItem('gramika_token');
+
     try {
       const res = await fetch('/api/users/me/seller/aadhar', {
         method: 'POST',
@@ -332,47 +349,32 @@ export default function ProfilePage() {
         },
         body: formData
       });
-      
-      const data = await res.json();
-      console.log('Aadhar upload response:', data); // Debug log
-      
+
+      const data = await res.json().catch(() => ({}));
+
       if (res.ok) {
-        handleSellerFieldChange('aadharFileName', data.fileName || file.name);
-        alert("Aadhar uploaded successfully!");
-        
-        // Also update the user data in the backend
-        await updateSellerInfo();
+        const fileName = data.fileName || data.aadharFileName || file.name;
+        if (data.user) {
+          setUser(data.user);
+        } else {
+          setUser(prev => ({
+            ...prev,
+            seller: {
+              ...prev.seller,
+              aadharFileName: fileName
+            }
+          }));
+        }
+        alert('Aadhar uploaded successfully!');
       } else {
-        alert(data.message || data.msg || "Failed to upload Aadhar file");
+        alert(data.message || data.msg || 'Failed to upload Aadhar file');
       }
     } catch (error) {
       console.error('Error uploading Aadhar:', error);
-      alert("Error uploading Aadhar file. Please try again.");
+      alert('Error uploading Aadhar file. Please try again.');
     } finally {
       setUploadingAadhar(false);
-    }
-  };
-
-  // Helper function to update seller info after file upload
-  const updateSellerInfo = async () => {
-    const token = localStorage.getItem('gramika_token');
-    try {
-      const res = await fetch('/api/users/me/seller', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          seller: user.seller
-        })
-      });
-      
-      if (res.ok) {
-        console.log('Seller info updated after file upload');
-      }
-    } catch (error) {
-      console.error('Error updating seller info:', error);
+      try { input.value = ''; } catch (e) { /* ignore */ }
     }
   };
 

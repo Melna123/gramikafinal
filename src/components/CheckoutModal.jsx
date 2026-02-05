@@ -44,7 +44,7 @@ export default function CheckoutModal({ open, onClose, cartItems = [] }) {
     (s, it) => s + it.price * it.quantity,
     0
   );
-  const delivery = 27;
+  const delivery = 0;
   const total = subtotal + delivery;
 
   const placeOrder = async () => {
@@ -53,8 +53,8 @@ export default function CheckoutModal({ open, onClose, cartItems = [] }) {
     const token = localStorage.getItem("gramika_token");
     if (!token) return (window.location.href = "/login");
 
-    const address = selectedAddress || newAddress;
-    if (!address) return alert("Please enter delivery address");
+    const address = (selectedAddress || "").trim() || (newAddress || "").trim();
+    if (!address) return alert("Please enter a valid delivery address");
 
     setProcessing(true);
     try {

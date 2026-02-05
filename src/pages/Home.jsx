@@ -14,6 +14,14 @@ const Home = () => {
   // Check login state from localStorage
   const auth = JSON.parse(localStorage.getItem('gramika_auth'));
 
+  // Handler to check login before navigation
+  const handleProtectedClick = (e) => {
+    if (!auth?.isLoggedIn) {
+      e.preventDefault();
+      navigate('/login?role=user');
+    }
+  };
+
   // Create refs for each section
   const topRef = useRef(null);
   const aboutRef = useRef(null);
@@ -251,11 +259,13 @@ const Home = () => {
               <motion.div key={index} className="col-12 col-sm-6 col-lg-3" variants={cardVariants}>
                 <div
                   className="product-card h-100 rounded-4 overflow-hidden shadow position-relative"
+                  onClick={handleProtectedClick}
                   style={{
                     backgroundImage: `linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.1)), url(${product.bg})`,
                     backgroundSize: 'cover',
                     backgroundPosition: 'center',
-                    minHeight: '300px'
+                    minHeight: '300px',
+                    cursor: !auth?.isLoggedIn ? 'pointer' : 'default'
                   }}
                 >
                   <div className="icon-container">
@@ -278,7 +288,7 @@ const Home = () => {
           <h2 className="text-center mb-5 fw-bold">How It Works</h2>
           <div className="row g-4">
             <div className="col-md-4">
-              <div className="how-it-works-card h-100 p-4 p-lg-5 rounded-4 shadow-sm text-center">
+              <div className="how-it-works-card h-100 p-4 p-lg-5 rounded-4 shadow-sm text-center" onClick={handleProtectedClick} style={{ cursor: !auth?.isLoggedIn ? 'pointer' : 'default' }}>
                 <div className="step-icon mb-4">
                   <FaStore size={32} />
                 </div>
@@ -287,7 +297,7 @@ const Home = () => {
               </div>
             </div>
             <div className="col-md-4">
-              <div className="how-it-works-card h-100 p-4 p-lg-5 rounded-4 shadow-sm text-center">
+              <div className="how-it-works-card h-100 p-4 p-lg-5 rounded-4 shadow-sm text-center" onClick={handleProtectedClick} style={{ cursor: !auth?.isLoggedIn ? 'pointer' : 'default' }}>
                 <div className="step-icon mb-4">
                   <FaShoppingCart size={32} />
                 </div>
@@ -296,7 +306,7 @@ const Home = () => {
               </div>
             </div>
             <div className="col-md-4">
-              <div className="how-it-works-card h-100 p-4 p-lg-5 rounded-4 shadow-sm text-center">
+              <div className="how-it-works-card h-100 p-4 p-lg-5 rounded-4 shadow-sm text-center" onClick={handleProtectedClick} style={{ cursor: !auth?.isLoggedIn ? 'pointer' : 'default' }}>
                 <div className="step-icon mb-4">
                   <FaTruck size={32} />
                 </div>
@@ -315,7 +325,7 @@ const Home = () => {
           <div className="row">
             {testimonials.map((testimonial, index) => (
               <motion.div key={index} className="col-md-4 mb-4" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: index * 0.1 }} viewport={{ once: true }}>
-                <div className="testimonial-card h-100 p-4 rounded-4 shadow">
+                <div className="testimonial-card h-100 p-4 rounded-4 shadow" onClick={handleProtectedClick} style={{ cursor: !auth?.isLoggedIn ? 'pointer' : 'default' }}>
                   <p className="mb-4">"{testimonial.message}"</p>
                   <div className="d-flex align-items-center">
                     <div className="testimonial-avatar rounded-circle me-3 d-flex align-items-center justify-content-center bg-accent-green text-white">
@@ -349,7 +359,7 @@ const Home = () => {
 
           <div className="row g-4 justify-content-center">
             <motion.div className="col-md-4" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }} viewport={{ once: true }}>
-              <div className="contact-card h-100 p-4 p-lg-5 rounded-4 shadow-sm text-center bg-white">
+              <div className="contact-card h-100 p-4 p-lg-5 rounded-4 shadow-sm text-center bg-white" onClick={handleProtectedClick} style={{ cursor: !auth?.isLoggedIn ? 'pointer' : 'default' }}>
                 <div className="contact-icon mb-4">
                   <FaMapMarkerAlt size={32} />
                 </div>
@@ -362,7 +372,7 @@ const Home = () => {
             </motion.div>
 
             <motion.div className="col-md-4" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.4 }} viewport={{ once: true }}>
-              <div className="contact-card h-100 p-4 p-lg-5 rounded-4 shadow-sm text-center bg-white">
+              <div className="contact-card h-100 p-4 p-lg-5 rounded-4 shadow-sm text-center bg-white" onClick={handleProtectedClick} style={{ cursor: !auth?.isLoggedIn ? 'pointer' : 'default' }}>
                 <div className="contact-icon mb-4">
                   <FaPhone size={32} />
                 </div>
@@ -375,7 +385,7 @@ const Home = () => {
             </motion.div>
 
             <motion.div className="col-md-4" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.6 }} viewport={{ once: true }}>
-              <div className="contact-card h-100 p-4 p-lg-5 rounded-4 shadow-sm text-center bg-white">
+              <div className="contact-card h-100 p-4 p-lg-5 rounded-4 shadow-sm text-center bg-white" onClick={handleProtectedClick} style={{ cursor: !auth?.isLoggedIn ? 'pointer' : 'default' }}>
                 <div className="contact-icon mb-4">
                   <FaEnvelope size={32} />
                 </div>
