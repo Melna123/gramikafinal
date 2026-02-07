@@ -287,14 +287,14 @@ const Users = () => {
 
                   <p>
                     <strong>Aadhar:</strong>{" "}
-                    <a href={`/uploads/${fullUserDetails.seller.aadharFileName}`} target="_blank" rel="noreferrer">
+                    <a href={`/api/uploads/${fullUserDetails.seller.aadharFileName}`} target="_blank" rel="noreferrer">
                       View
                     </a>
                   </p>
 
                   <p>
                     <strong>License:</strong>{" "}
-                    <a href={`/uploads/${fullUserDetails.seller.licenseFileName}`} target="_blank" rel="noreferrer">
+                    <a href={`/api/uploads/${fullUserDetails.seller.licenseFileName}`} target="_blank" rel="noreferrer">
                       View
                     </a>
                   </p>

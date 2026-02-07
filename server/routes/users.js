@@ -206,14 +206,27 @@ router.get('/seller/stats', auth, async (req, res) => {
 router.put('/seller/:id', auth, adminCheck, async (req, res) => {
   try {
     const updates = req.body;
-    const seller = await Seller.findOneAndUpdate({ user: new mongoose.Types.ObjectId(req.params.id) }, updates, { new: true });
+    const seller = await Seller.findOneAndUpdate({ user: new mongoose.Types.ObjectId(req.params.id) }, updates, { new: true, upsert: false });
     if (!seller) return res.status(404).json({ msg: 'Seller not found' });
-    // If status is verified, set user.isSeller = true, otherwise set to false
-    if (updates.status === 'verified') {
-      await User.findByIdAndUpdate(req.params.id, { isSeller: true });
-    } else {
-      await User.findByIdAndUpdate(req.params.id, { isSeller: false });
+
+    // Sync status and seller info back to User document so admin changes reflect in user view
+    const userUpdates = {};
+    if (typeof updates.status !== 'undefined') {
+      userUpdates['seller.status'] = updates.status;
+      userUpdates['isSeller'] = updates.status === 'verified';
     }
+    // Also propagate filenames if provided
+    if (updates.licenseFileName) userUpdates['seller.licenseFileName'] = updates.licenseFileName;
+    if (updates.aadharFileName) userUpdates['seller.aadharFileName'] = updates.aadharFileName;
+
+    if (Object.keys(userUpdates).length > 0) {
+      try {
+        await User.findByIdAndUpdate(req.params.id, { $set: userUpdates });
+      } catch (uErr) {
+        console.error('Failed to sync user seller fields:', uErr.message);
+      }
+    }
+
     res.json(seller);
   } catch (err) {
     res.status(500).json({ msg: err.message });
@@ -236,11 +249,34 @@ router.get('/:id', auth, adminCheck, async (req, res) => {
 router.put('/me/seller', auth, async (req, res) => {
   try {
     const updates = req.body.seller || req.body;
+    const isSellerFlag = req.body.isSeller !== undefined ? req.body.isSeller : true;
+
+    // Update embedded seller info in User document
     const user = await User.findByIdAndUpdate(
       req.user._id,
-      { $set: { 'seller': updates, 'isSeller': req.body.isSeller !== undefined ? req.body.isSeller : true } },
+      { $set: { 'seller': updates, 'isSeller': isSellerFlag } },
       { new: true }
     );
+
+    // Also sync the same data into the separate Seller collection so admin panel shows uploaded files
+    try {
+      const sellerData = {
+        user: req.user._id,
+        name: user.name || updates.shopName || user.email,
+        email: updates.businessEmail || user.email,
+        phone: updates.phone || user.phone,
+        address: updates.address || user.address,
+        licenseFileName: updates.licenseFileName,
+        aadharFileName: updates.aadharFileName,
+        status: updates.status || (isSellerFlag ? 'registered' : 'registered'),
+        sellItems: Array.isArray(updates.category) ? updates.category : (updates.sellItems || [])
+      };
+
+      await Seller.findOneAndUpdate({ user: req.user._id }, sellerData, { new: true, upsert: true });
+    } catch (syncErr) {
+      console.error('Failed to sync seller collection:', syncErr.message);
+    }
+
     res.json(user);
   } catch (err) {
     res.status(500).json({ msg: err.message });
@@ -257,6 +293,14 @@ router.put('/me/seller/apply', auth, async (req, res) => {
         { 'seller.status': 'pending' },
         { new: true }
       );
+
+      // keep Seller collection in sync
+      try {
+        await Seller.findOneAndUpdate({ user: req.user._id }, { status: 'pending' }, { new: true, upsert: true });
+      } catch (syncErr) {
+        console.error('Failed to sync seller status to Seller collection:', syncErr.message);
+      }
+
       res.json(user);
     } else {
       res.status(400).json({ msg: 'Invalid status' });
@@ -278,6 +322,18 @@ router.post('/me/seller/license', auth, upload.single('license'), async (req, re
       { 'seller.licenseFileName': fileName },
       { new: true }
     );
+
+    // Update Seller collection too so admin sees uploaded file
+    try {
+      await Seller.findOneAndUpdate(
+        { user: req.user._id },
+        { licenseFileName: fileName, name: user.name || undefined, email: user.email || undefined },
+        { new: true, upsert: true }
+      );
+    } catch (syncErr) {
+      console.error('Failed to sync license filename to Seller collection:', syncErr.message);
+    }
+
     res.json({ fileName, licenseFileName: fileName, user });
   } catch (err) {
     res.status(500).json({ msg: err.message });
@@ -296,6 +352,18 @@ router.post('/me/seller/aadhar', auth, upload.single('aadhar'), async (req, res)
       { 'seller.aadharFileName': fileName },
       { new: true }
     );
+
+    // Update Seller collection too so admin sees uploaded file
+    try {
+      await Seller.findOneAndUpdate(
+        { user: req.user._id },
+        { aadharFileName: fileName, name: user.name || undefined, email: user.email || undefined },
+        { new: true, upsert: true }
+      );
+    } catch (syncErr) {
+      console.error('Failed to sync aadhar filename to Seller collection:', syncErr.message);
+    }
+
     res.json({ fileName, aadharFileName: fileName, user });
   } catch (err) {
     res.status(500).json({ msg: err.message });

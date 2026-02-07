@@ -11,7 +11,7 @@ const SellerSchema = new mongoose.Schema({
   aadharFileId: { type: String },
   licenseFileId: { type: String },
   sellItems: [String],
-  status: { type: String, enum: ['registered','pending','verified'], default: 'registered' }
+  status: { type: String, enum: ['registered','pending','verified','rejected'], default: 'registered' }
 }, { timestamps: true });
 
 module.exports = mongoose.model('Seller', SellerSchema);
